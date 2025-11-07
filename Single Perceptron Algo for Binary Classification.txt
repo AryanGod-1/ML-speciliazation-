@@ -1,0 +1,57 @@
+CLASS Perceptron:
+    CONSTRUCTOR(learning_rate, n_iters):
+        SET lr = learning_rate
+        SET n_iters = n_iters
+        SET activation_func = unit_step_function
+        SET weights = NULL
+        SET bias = NULL
+    
+    FUNCTION unit_step_function(x):
+        IF x >= 0 THEN RETURN 1
+        ELSE RETURN 0
+    
+    FUNCTION fit(X, y):
+        GET n_samples, n_features FROM X.shape
+        INITIALIZE weights AS zeros_array OF LENGTH n_features
+        INITIALIZE bias = 0
+        INITIALIZE weight_history AS empty_list
+        
+        FOR iteration FROM 1 TO n_iters:
+            FOR EACH data_point x_i WITH index idx IN X:
+                linear_output = DOT_PRODUCT(x_i, weights) + bias
+                y_predicted = activation_func(linear_output)
+                error = y[idx] - y_predicted
+                update = lr * error
+                
+                FOR EACH weight_j IN weights:
+                    weight_j = weight_j + update * x_i[j]
+                bias = bias + update
+                
+            APPEND (COPY_OF(weights), bias) TO weight_history
+    
+    FUNCTION predict(X):
+        linear_output = DOT_PRODUCT(X, weights) + bias
+        RETURN activation_func(linear_output)
+
+FUNCTION create_dataset():
+    SET random_seed(0) FOR reproducibility
+    CREATE X AS 100x2 matrix OF random_numbers
+    CREATE y AS array WHERE FOR EACH point IN X:
+        IF point[0] + point[1] > 0 THEN 1 ELSE 0
+    RETURN X, y
+
+FUNCTION plot_decision_boundary(X, y, model, iteration):
+    CREATE scatter_plot OF X colored BY y
+    GET weights, bias FROM model.weight_history[iteration]
+    CALCULATE decision_line USING: 
+        x2 = (-weights[0]*x1 - bias) / weights[1]
+    PLOT decision_line
+    SHOW plot
+
+MAIN PROGRAM:
+    X, y = create_dataset()
+    perceptron = Perceptron(learning_rate=0.01, n_iters=21)
+    perceptron.fit(X, y)
+    
+    FOR iteration IN [0, 5, 10, 15, 20]:
+        plot_decision_boundary(X, y, perceptron, iteration)

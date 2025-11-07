@@ -1,0 +1,36 @@
+```python
+from google.colab import files
+uploaded = files.upload()
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import LabelEncoder
+from sklearn import tree
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+
+df = pd.read_csv('tennis_csv')
+
+le = LabelEncoder()
+df['outlook_n'] = le.fit_transform(df['outlook'])
+df['temp_n'] = le.fit_transform(df['temp'])
+df['humidity_n'] = le.fit_transform(df['humidity'])
+df['windy_n'] = le.fit_transform(df['windy'])
+df['play_n'] = le.fit_transform(df['play'])
+
+df = df.drop(['outlook', 'temp', 'humidity', 'windy', 'play'], axis='columns')
+
+independent_variable = df.drop('play_n', axis='columns')
+dependent_var = df['play_n']
+
+model = tree.DecisionTreeClassifier()
+model.fit(independent_variable, dependent_var)
+
+model.score(independent_variable, dependent_var)
+
+model.predict([[1, 2, 0, 1]])
+
+plt.figure(figsize=(12, 8))
+plot_tree(model, filled=True, feature_names=df.columns, class_names=le.classes_)
+plt.show()
+```

@@ -1,0 +1,57 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import confusion_matrix, accuracy_score, classification_report
+
+data = {
+    'Age': [22, 25, 47, 52, 46, 56, 55, 60, 62, 61, 23, 24, 34, 35, 42, 44, 48, 52, 43, 50, 28, 27, 31, 58, 40, 33, 37, 29, 26, 21, 53, 49, 45, 38, 36, 39, 41, 54, 30, 32],
+    'Salary': [200000, 350000, 500000, 750000, 450000, 800000, 850000, 950000, 1100000, 1050000, 220000, 300000, 400000, 420000, 600000, 640000, 720000, 820000, 670000, 880000, 240000, 280000, 460000, 920000, 510000, 540000, 480000, 320000, 250000, 180000, 700000, 680000, 630000, 530000, 590000, 610000, 620000, 860000, 350000, 450000],
+    'Purchased': [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0]
+}
+
+df = pd.DataFrame(data)
+
+X = df[['Age', 'Salary']]
+y = df['Purchased']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)
+
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+model = LogisticRegression()
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+cm = confusion_matrix(y_test, y_pred)
+acc = accuracy_score(y_test, y_pred)
+
+print("Confusion Matrix:")
+print(cm)
+print("\nAccuracy:", acc)
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+plt.figure(figsize=(12, 6))
+sns.scatterplot(x=X_train[:, 0], y=X_train[:, 1], hue=y_train, palette='deep', s=100, alpha=0.6, edgecolor='w')
+plt.title('Training Set Results: Age vs Salary')
+plt.xlabel('Age (Standardized)')
+plt.ylabel('Salary (Standardized)')
+plt.grid(True)
+plt.legend(title='Purchased', loc='upper left', labels=['Not Purchased', 'Purchased'])
+plt.show()
+
+plt.figure(figsize=(12, 6))
+sns.scatterplot(x=X_test[:, 0], y=X_test[:, 1], hue=y_pred, palette='viridis', s=100, alpha=0.6, edgecolor='w')
+plt.title('Test Set Results: Age vs Salary')
+plt.xlabel('Age (Standardized)')
+plt.ylabel('Salary (Standardized)')
+plt.grid(True)
+plt.legend(title='Purchased Prediction', loc='upper left', labels=['Not Purchased', 'Purchased'])
+plt.show()
